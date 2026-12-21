@@ -23,9 +23,10 @@
                     <em>is what it seems.</em>
                 </h2>
                 <p>Find malicious bots hiding among normal system processes. Quarantine threats, avoid false positives, and secure the network.</p>
-                <button class="primary" id="start">START LEVEL 1</button>
+                <button class="primary" id="start">START TUTORIAL · PLAY DEMO</button>
+                <button id="skipTutorial">SKIP TO LEVEL 1</button>
                 <button id="help">HOW TO PLAY</button>
-                <p id="helpText" hidden>Click malicious process cards to quarantine them. Normal processes are safe; selecting them reduces integrity. Level 2 adds moving blockers and a countdown. Press R to restart.</p>
+                <p id="helpText" hidden>Read each process status. Click cards marked ANOMALY DETECTED to quarantine bots; NORMAL ACTIVITY cards are safe. The tutorial demonstrates this step by step. Level 2 adds moving blockers and a countdown. Press R to restart.</p>
             </section>
             <section id="game" hidden><div class="hud">
                 <div>LEVEL<b id="lv">01 / 02</b></div>
@@ -33,6 +34,10 @@
                 <div>SCORE<b id="score">0000</b></div>
                 <div>INTEGRITY<b id="integrity">100%</b></div>
                 <div>TIME<b id="timer">∞</b></div></div>
+                <div id="guide" hidden aria-live="polite">
+                    <b id="guideStep"></b>
+                    <span id="guideText"></span>
+                </div>
                 <div class="legend">● NORMAL PROCESS　 <span>● MALICIOUS BOT</span>　 <i>▬ MOVING BLOCKER</i></div>
                 <canvas id="board" width="1000" height="620"></canvas>
                 <div class="controls">CLICK PROCESS TO QUARANTINE · R RESTART</div>
