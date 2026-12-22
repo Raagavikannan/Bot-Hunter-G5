@@ -8,7 +8,9 @@
     const config = {
         0: { count: 4, threats: 2, time: 0, blockers: 0 },
         1: { count: 9, threats: 3, time: 0, blockers: 0 },
-        2: { count: 12, threats: 5, time: 55, blockers: 3 }
+        2: { count: 12, threats: 5, time: 55, blockers: 3 },
+        3: { count: 16, threats: 7, time: 45, blockers: 5 },
+        4: { count: 16, threats: 8, time: 35, blockers: 7 }
     };
     let level = 0;
     let items = [];
@@ -37,7 +39,7 @@
         const threats = shuffle([...Array(settings.count).keys()]).slice(0, settings.threats);
         items = Array.from({ length: settings.count }, (_, i) => ({
             x: 130 + (i % 4) * 245,
-            y: 155 + Math.floor(i / 4) * 145,
+            y: 125 + Math.floor(i / 4) * 145,
             w: 190,
             h: 100,
             bad: threats.includes(i),
@@ -46,8 +48,8 @@
             pid: 1000 + Math.floor(Math.random() * 8000)
         }));
         blockers = Array.from({ length: settings.blockers }, (_, i) => ({
-            x: 250 + i * 245,
-            y: 340 + (i % 2) * 90,
+            x: 100 + (i % 5) * 200,
+            y: 125 + (i % 4) * 115,
             velocity: (i % 2 ? 1 : -1) * (1.4 + i * 0.3)
         }));
         score = 0;
@@ -57,7 +59,7 @@
         active = true;
         won = false;
         notice = '';
-        $('lv').textContent = level === 0 ? 'TUTORIAL' : `0${level} / 02`;
+        $('lv').textContent = level === 0 ? 'TUTORIAL' : `0${level} / 04`;
         $('threats').textContent = `0 / ${settings.threats}`;
         $('score').textContent = '0000';
         $('integrity').textContent = '100%';
@@ -96,7 +98,7 @@
     function finish(success) {
         active = false;
         won = success;
-        if (success) $('next').hidden = false;
+        if (success && level < 4) $('next').hidden = false;
         updateGuide();
     }
 
@@ -108,7 +110,7 @@
             $('threats').textContent = `${config[level].threats - remainingThreats()} / ${config[level].threats}`;
             notice = 'BOT QUARANTINED';
         } else {
-            integrity -= level === 2 ? 20 : 25;
+            integrity -= level >= 3 ? 15 : level === 2 ? 20 : 25;
             score = Math.max(0, score - 75);
             notice = 'FALSE POSITIVE — NORMAL PROCESS';
         }
@@ -141,7 +143,7 @@
     function update(delta) {
         if (!active) return;
         elapsed += delta;
-        if (level === 2) {
+        if (level >= 2) {
             time -= delta;
             $('timer').textContent = `${Math.max(0, time).toFixed(1)}s`;
             blockers.forEach(blocker => {
@@ -177,7 +179,9 @@
         ctx.fillStyle = '#a7c1ca';
         ctx.font = '12px monospace';
         ctx.fillText(level === 0 ? 'TRAINING / PROCESS INSPECTION' :
-            level === 1 ? 'SANDBOX 01 / PROCESS INSPECTION' : 'LIVE NETWORK / THREAT CONTAINMENT', 28, 34);
+            level === 1 ? 'SANDBOX 01 / PROCESS INSPECTION' :
+            level === 2 ? 'LIVE NETWORK / THREAT CONTAINMENT' :
+            level === 3 ? 'SECTOR 03 / ADVANCED SWEEP' : 'CORE NETWORK / FINAL DEFENSE', 28, 34);
 
         items.forEach(item => {
             ctx.fillStyle = item.done ? (item.bad ? '#17473f' : '#49333a') : '#142b37';
@@ -213,7 +217,7 @@
             ctx.fillRect(blocker.x - 65, blocker.y - 6, 130, 12);
             ctx.shadowBlur = 0;
         });
-        if (level === 2) {
+        if (level >= 2) {
             ctx.fillStyle = '#f3b75f';
             ctx.font = '10px monospace';
             ctx.fillText('MOVING FIREWALL BARRIERS', 760, 34);
@@ -261,6 +265,8 @@
         $('menu').hidden = false;
         active = false;
     };
-    $('next').onclick = () => setup(level === 0 ? 1 : 2);
+    $('next').onclick = () => {
+        if (level < 4) setup(level === 0 ? 1 : level + 1);
+    };
     requestAnimationFrame(loop);
 })();
